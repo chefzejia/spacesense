@@ -45,6 +45,7 @@ PY
 
 - [项目说明](README.md)：人话版定位、分层交互与家庭首个验证切片。
 - [架构契约](docs/ARCHITECTURE.md)：核心原语表、`Truth / Derived / Cache` 权属、DAG、失败边界、淘汰方案与待实证项。
+- [外部生态深研](docs/RESEARCH.md)：2025–2026 同类项目矩阵、同行者雷达、踩坑清单与首切片校准建议。
 - [空间与设备契约](contracts/space-model.schema.json)：`Space`、`Room`、`Opening`、`Obstacle`、`Zone`、`Node` 定义。
 - [舒适意图、收敛与安全契约](contracts/comfort-and-reconciliation.schema.json)：`ComfortIntent`、`DesiredNodeState`、`ObservedNodeState`、`SafetyGuardrailPolicy` 定义。
 - [预演与空间诊断契约](contracts/rehearsal-and-diagnosis.schema.json)：`RehearsalPlan`、`BomItem`、`CoverageFinding`、`DiagnosisProposal` 定义。

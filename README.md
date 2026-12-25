@@ -33,6 +33,7 @@
 
 - [AGENTS.md](AGENTS.md)：项目专属约束、校验命令与文件路由。
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：确定性骨架、原语权属、失败语义、淘汰方案与待实证技术项。
+- [docs/RESEARCH.md](docs/RESEARCH.md)：2025–2026 外部生态深研报告、同行者雷达与首切片校准建议。
 
 ## License
 
