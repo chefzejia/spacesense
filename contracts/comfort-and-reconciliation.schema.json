@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spacesense.local/contracts/comfort-and-reconciliation.schema.json",
+  "title": "SpaceSense Comfort Intent, Reconciliation, and Safety Guardrail",
+  "description": "Declarative comfort targets, desired/observed node state convergence, and deterministic fail-closed safety policies.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "intents", "guardrails"],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "intents": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ComfortIntent" }
+    },
+    "desiredStates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/DesiredNodeState" }
+    },
+    "observedStates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ObservedNodeState" }
+    },
+    "guardrails": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/SafetyGuardrailPolicy" }
+    }
+  },
+  "$defs": {
+    "ComfortIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intentId", "name", "scope", "priority", "targets"],
+      "properties": {
+        "intentId": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["roomId"],
+          "properties": {
+            "roomId": { "type": "string", "minLength": 1 },
+            "zoneId": { "type": "string", "minLength": 1 }
+          }
+        },
+        "activeCondition": { "type": "string" },
+        "priority": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "targets": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "lighting": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "targetLux": { "type": "number", "minimum": 0 },
+                "colorTempK": { "type": "integer", "minimum": 1800, "maximum": 8000 },
+                "avoidGlare": { "type": "boolean" }
+              }
+            },
+            "temperature": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "targetC": { "type": "number", "minimum": 10, "maximum": 35 },
+                "toleranceC": { "type": "number", "exclusiveMinimum": 0, "maximum": 5 },
+                "avoidDirectDraft": { "type": "boolean" }
+              }
+            },
+            "humidity": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "minPercent": { "type": "number", "minimum": 10, "maximum": 90 },
+                "maxPercent": { "type": "number", "minimum": 10, "maximum": 95 }
+              }
+            },
+            "airQuality": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "maxCo2Ppm": { "type": "number", "minimum": 400, "maximum": 3000 },
+                "maxPm25": { "type": "number", "minimum": 0, "maximum": 500 }
+              }
+            },
+            "shading": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mode": { "type": "string", "enum": ["auto_daylight", "block_sunlight", "privacy", "open", "blackout"] }
+              }
+            },
+            "audio": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "maxDb": { "type": "number", "minimum": 0, "maximum": 100 },
+                "followOccupiedRoomOnly": { "type": "boolean" }
+              }
+            },
+            "media": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mode": { "type": "string", "enum": ["off", "cinema", "ambient", "focus"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "DesiredNodeState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodeId", "generation", "targetState", "reason", "issuedBy", "updatedAt"],
+      "properties": {
+        "nodeId": { "type": "string", "minLength": 1 },
+        "generation": { "type": "integer", "minimum": 1 },
+        "targetState": { "type": "object" },
+        "reason": { "type": "string", "minLength": 1 },
+        "issuedBy": { "type": "string", "enum": ["reconciler", "human", "agent"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ObservedNodeState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodeId", "appliedGeneration", "reachable", "state", "observedAt"],
+      "properties": {
+        "nodeId": { "type": "string", "minLength": 1 },
+        "appliedGeneration": { "type": "integer", "minimum": 0 },
+        "reachable": { "type": "boolean" },
+        "state": { "type": "object" },
+        "powerWatts": { "type": "number", "minimum": 0 },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "SafetyGuardrailPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policyId", "protectedCapabilities", "requireHumanConfirmation", "rateLimitPerMinute", "failMode"],
+      "properties": {
+        "policyId": { "type": "string", "minLength": 1 },
+        "protectedCapabilities": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["lock", "security", "gas", "water_valve", "power_main", "extreme_climate"]
+          }
+        },
+        "requireHumanConfirmation": { "type": "boolean" },
+        "hardBounds": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "rateLimitPerMinute": { "type": "integer", "minimum": 1 },
+        "allowRawVisionEgress": { "type": "boolean", "const": false },
+        "failMode": { "type": "string", "const": "fail_closed" }
+      }
+    }
+  }
+}

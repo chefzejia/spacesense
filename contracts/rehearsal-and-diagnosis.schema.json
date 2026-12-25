@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spacesense.local/contracts/rehearsal-and-diagnosis.schema.json",
+  "title": "SpaceSense Rehearsal and Space Diagnosis",
+  "description": "Derived pre-renovation/retrofit rehearsal outputs, tiered cost BOMs, and evidence-backed hardware or intent improvement proposals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion"],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "rehearsalPlans": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/RehearsalPlan" }
+    },
+    "proposals": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/DiagnosisProposal" }
+    }
+  },
+  "$defs": {
+    "BomItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["itemId", "category", "purpose", "anchorHint", "unitCostCny", "tier", "solvesIssue"],
+      "properties": {
+        "itemId": { "type": "string", "minLength": 1 },
+        "category": { "type": "string", "minLength": 1 },
+        "purpose": { "type": "string", "minLength": 1 },
+        "anchorHint": { "type": "string", "minLength": 1 },
+        "unitCostCny": { "type": "number", "minimum": 0 },
+        "tier": { "type": "string", "enum": ["minimal", "comfort", "full"] },
+        "solvesIssue": { "type": "string", "minLength": 1 }
+      }
+    },
+    "CoverageFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["findingId", "kind", "roomId", "severity", "summary"],
+      "properties": {
+        "findingId": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": ["sunlight_glare", "sensor_blindspot", "airflow_draft", "wifi_deadzone", "power_prewire_missing"]
+        },
+        "roomId": { "type": "string", "minLength": 1 },
+        "zoneId": { "type": "string", "minLength": 1 },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "RehearsalPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["planId", "spaceId", "mode", "scenarios", "findings", "budgetTiers", "prewireNotes"],
+      "properties": {
+        "planId": { "type": "string", "minLength": 1 },
+        "spaceId": { "type": "string", "minLength": 1 },
+        "mode": { "type": "string", "enum": ["new_renovation", "retrofit"] },
+        "scenarios": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CoverageFinding" }
+        },
+        "budgetTiers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["minimal", "comfort", "full"],
+          "properties": {
+            "minimal": { "type": "array", "items": { "$ref": "#/$defs/BomItem" } },
+            "comfort": { "type": "array", "items": { "$ref": "#/$defs/BomItem" } },
+            "full": { "type": "array", "items": { "$ref": "#/$defs/BomItem" } }
+          }
+        },
+        "prewireNotes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "DiagnosisProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposalId", "spaceId", "roomId", "issueSummary", "evidenceWindow", "recommendedAction", "suggestedBom", "expectedImpact", "status"],
+      "properties": {
+        "proposalId": { "type": "string", "minLength": 1 },
+        "spaceId": { "type": "string", "minLength": 1 },
+        "roomId": { "type": "string", "minLength": 1 },
+        "issueSummary": { "type": "string", "minLength": 1 },
+        "evidenceWindow": { "type": "string", "minLength": 1 },
+        "recommendedAction": {
+          "type": "string",
+          "enum": ["relocate_node", "add_hardware", "adjust_intent", "bypass_retrofit", "ignore_device"]
+        },
+        "suggestedBom": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/BomItem" }
+        },
+        "expectedImpact": { "type": "string", "minLength": 1 },
+        "status": {
+          "type": "string",
+          "enum": ["proposed", "approved", "dismissed", "applied"]
+        }
+      }
+    }
+  }
+}
